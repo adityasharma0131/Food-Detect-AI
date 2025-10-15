@@ -1,66 +1,79 @@
 """
-Base64 Image Test for Leaf Disease Detection
-===========================================
+Base64 Image Test for Food Detection
+====================================
 
-This script demonstrates how to send base64 image data directly to the detector.
+This script demonstrates how to send base64-encoded food image data
+to the detector for classification and nutrition estimation.
 """
 
 import json
-import sys,os
+import sys
 import base64
 from pathlib import Path
 
-# Add the Leaf Disease directory to Python path
-sys.path.insert(0, str(Path(__file__).parent / "Leaf Disease"))
+# Add the Food Detection directory to Python path (if needed)
+sys.path.insert(0, str(Path(__file__).parent / "FoodDetection"))
 
 try:
-    from main import LeafDiseaseDetector
+    # Import your main detector class (replace with your actual model file if different)
+    from Food_Detect.main import FoodDetector
+
 except ImportError as e:
-    print(f'{{"error": "Could not import LeafDiseaseDetector: {str(e)}"}}')
+    print(f'{{"error": "Could not import FoodDetector: {str(e)}"}}')
     sys.exit(1)
 
 
 def test_with_base64_data(base64_image_string: str):
     """
-    Test disease detection with base64 image data
+    Test food detection with base64 image data.
 
     Args:
-        base64_image_string (str): Base64 encoded image data
+        base64_image_string (str): Base64 encoded image data.
     """
     try:
-        detector = LeafDiseaseDetector()
-        result = detector.analyze_leaf_image_base64(base64_image_string)
+        detector = FoodDetector()
+        result = detector.analyze_food_image_base64(base64_image_string)
         print(json.dumps(result, indent=2))
         return result
     except Exception as e:
         print(f'{{"error": "{str(e)}"}}')
         return None
 
-
 def convert_image_to_base64_and_test(image_bytes: bytes):
-    """
-    Convert image bytes to base64 and test it
+    import base64, logging
+    from Food_Detect.main import FoodDetector  # adjust path if needed
+    logger = logging.getLogger(__name__)
 
-    Args:
-        image_bytes (bytes): Image data in bytes
-    """
     try:
         if not image_bytes:
-            print('{"error": "No image bytes provided"}')
+            logger.error("No image bytes provided")
             return None
 
-        base64_string = base64.b64encode(image_bytes).decode('utf-8')
-        print(f"Converted image to base64 ({len(base64_string)} characters)")
-        return test_with_base64_data(base64_string)
+        base64_string = base64.b64encode(image_bytes).decode("utf-8")
+        detector = FoodDetector()
+        result = detector.analyze_food_image_base64(base64_string)
+        return result
     except Exception as e:
-        print(f'{{"error": "{str(e)}"}}')
+        logger.error(f"❌ Error while processing image: {e}")
         return None
 
 
+
 def main():
-    """Test with base64 conversion"""
-    image_path = "Media/brown-spot-4 (1).jpg"
-    convert_image_to_base64_and_test(image_path)
+    """
+    Example local test — converts an image to base64 and runs the model.
+    """
+    try:
+        image_path = "Media/sample_food.jpg"  # Change to your test image path
+        with open(image_path, "rb") as f:
+            image_bytes = f.read()
+
+        convert_image_to_base64_and_test(image_bytes)
+
+    except FileNotFoundError:
+        print('{"error": "Sample image not found. Please place one at Media/sample_food.jpg"}')
+    except Exception as e:
+        print(f'{{"error": "{str(e)}"}}')
 
 
 if __name__ == "__main__":

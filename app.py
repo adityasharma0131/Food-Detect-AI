@@ -1,50 +1,61 @@
-from fastapi import FastAPI, Request, HTTPException, UploadFile, File
+from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.responses import JSONResponse
 import logging
-import os
 from utils import convert_image_to_base64_and_test, test_with_base64_data
 
-# Configure logging
+# ----------------------------------------------------
+# ⚙️ Logging Configuration
+# ----------------------------------------------------
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Leaf Disease Detection API", version="1.0.0")
+# ----------------------------------------------------
+# 🍔 FastAPI Application Setup
+# ----------------------------------------------------
+app = FastAPI(title="Food Detection API", version="1.0.0")
 
-@app.post('/disease-detection-file')
-async def disease_detection_file(file: UploadFile = File(...)):
+
+# ----------------------------------------------------
+# 🧠 Endpoint: Food Detection via Image Upload
+# ----------------------------------------------------
+@app.post("/food-detection-file")
+async def food_detection_file(file: UploadFile = File(...)):
     """
-    Endpoint to detect diseases in leaf images using direct image file upload.
+    Detects food type and nutritional information from an uploaded image.
     Accepts multipart/form-data with an image file.
     """
     try:
-        logger.info("Received image file for disease detection")
-        
-        # Read uploaded file into memory
+        logger.info(f"📸 Received image for food detection: {file.filename}")
+
+        # Read the file into memory
         contents = await file.read()
-        
-    # Process file directly from memory
+
+        # Convert to base64 and process with ML model
         result = convert_image_to_base64_and_test(contents)
-        
-    # No cleanup needed since file is not saved locally
-        
+
         if result is None:
-            raise HTTPException(status_code=500, detail="Failed to process image file")
-        logger.info("Disease detection from file completed successfully")
+            raise HTTPException(status_code=500, detail="Failed to process food image")
+
+        logger.info("✅ Food detection completed successfully")
         return JSONResponse(content=result)
+
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"Error in disease detection (file): {str(e)}")
+        logger.error(f"❌ Error in food detection: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Internal server error: {str(e)}")
 
 
+# ----------------------------------------------------
+# 🏠 Root Endpoint (Info)
+# ----------------------------------------------------
 @app.get("/")
 async def root():
     """Root endpoint providing API information"""
     return {
-        "message": "Leaf Disease Detection API",
+        "message": "🍔 Food Detection API",
         "version": "1.0.0",
         "endpoints": {
-            "disease_detection_file": "/disease-detection-file (POST, file upload)"
+            "food_detection_file": "/food-detection-file (POST, file upload)"
         }
     }
